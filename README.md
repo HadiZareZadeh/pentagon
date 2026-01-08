@@ -22,6 +22,12 @@ This project implements an AlphaZero-style training system for the Pentago game:
   - Start/Stop training controls
   - Best game visualization with playback controls (Start, Pause, Restart, Reload)
   - Real-time selection of best games across all iterations
+- **Interactive Play UI**: Play against trained AI models with a graphical interface
+  - Model selection and loading
+  - Interactive 9x9 board with click-to-place pieces
+  - Visual rotation buttons for each quadrant (clockwise/counter-clockwise)
+  - Real-time AI thinking time tracking (current turn and total time)
+  - Game status and move tracking
 - **YAML Configuration**: Human-readable configuration file format
   - Easy to edit manually or via UI
   - Version control friendly
@@ -140,6 +146,53 @@ python eval.py --opponent previous --previous-model checkpoints/checkpoint_iter_
 python eval.py --model checkpoints/best_model.pth --opponent random --num-games 50
 ```
 
+### Playing Against AI
+
+Play against a trained model using the interactive graphical interface:
+
+```bash
+python play.py
+```
+
+The play UI provides:
+- **Model Selection**: Browse and load trained model checkpoints (`.pth` files)
+- **Interactive Game Board**: Click to place pieces on the 9x9 board
+- **Rotation Controls**: Visual buttons for each of the 9 quadrants with clockwise (↻) and counter-clockwise (↺) rotation options
+- **Game Controls**:
+  - New Game: Start a fresh game
+  - Cancel Selection: Cancel current piece placement or rotation selection
+- **Game Information**:
+  - Current game status
+  - Current player indicator
+  - Move count
+- **AI Thinking Time Tracking**:
+  - Current Turn: Real-time elapsed time for the current AI move
+  - Total Time: Cumulative thinking time across all AI moves in the game
+- **Visual Feedback**:
+  - Highlighted selected positions
+  - Color-coded pieces (Red for player, Blue for AI)
+  - Game over messages with winner announcement
+
+#### How to Play
+
+1. **Load a Model**: Click "Browse..." to select a trained model checkpoint, then click "Load Model"
+2. **Start Game**: Click "New Game" to begin (player always goes first)
+3. **Place a Piece**: Click an empty cell on the board to place your piece
+4. **Select Rotation**: After placing a piece, rotation buttons appear. Click the clockwise (↻) or counter-clockwise (↺) button for any of the 9 quadrants (labeled Q0-Q8)
+5. **Cancel Selection**: Right-click or use the "Cancel Selection" button to deselect
+6. **Win Condition**: Get 5 pieces in a row (horizontal, vertical, or diagonal) to win!
+
+#### Quadrant Layout
+
+The board is divided into 9 quadrants arranged in a 3x3 grid:
+```
+Q0  Q1  Q2
+Q3  Q4  Q5
+Q6  Q7  Q8
+```
+
+Each quadrant can be rotated independently after placing a piece.
+
 ## Configuration
 
 Configuration is managed through `config.yaml` file and can be edited either manually or using the configuration UI.
@@ -245,6 +298,7 @@ pentagon/
 ├── train.py                # Training script with resume support (command-line)
 ├── training_ui.py          # Training UI application (wxPython GUI)
 ├── training_controller.py  # Training controller for UI (threaded training)
+├── play.py                 # Interactive play UI - play against AI (wxPython GUI)
 ├── eval.py                 # Evaluation script
 ├── requirements.txt        # Python dependencies
 └── README.md              # This file
@@ -312,6 +366,50 @@ Real-time updates showing:
   - **Restart**: Restart the current game from the beginning
   - **Reload**: Update to and display the latest best game (real-time updates)
 - **Game Information**: Displays iteration number, game length, and outcome (Win/Draw/Loss)
+
+## Play UI Features
+
+The play UI (`play.py`) provides an interactive interface for playing against trained AI models:
+
+### Model Selection Panel
+- **Browse**: Select a trained model checkpoint file (`.pth` files)
+- **Load Model**: Load the selected model and initialize the AI agent
+- **Status Indicator**: Shows whether a model is loaded successfully or not
+
+### Interactive Game Board
+- **Click-to-Place**: Click any empty cell to place your piece
+- **Visual Feedback**: Selected positions are highlighted in yellow
+- **Board Visualization**: Color-coded pieces (Red for player, Blue for AI)
+- **Real-time Updates**: Board updates immediately after each move
+
+### Rotation Controls
+- **Quadrant Buttons**: Visual buttons for each of the 9 quadrants (Q0-Q8)
+- **Direction Buttons**: Each quadrant has two buttons:
+  - **Clockwise (↻)**: Rotate the quadrant clockwise
+  - **Counter-clockwise (↺)**: Rotate the quadrant counter-clockwise
+- **Auto-Show/Hide**: Rotation buttons automatically appear after placing a piece and hide after selection
+- **Cancel Option**: Right-click or use "Cancel Selection" button to cancel placement
+
+### Game Controls
+- **New Game**: Start a fresh game (requires loaded model)
+- **Cancel Selection**: Cancel current piece placement or rotation selection
+
+### Game Information Display
+- **Game Status**: Shows current game state (In Progress, Game Over, etc.)
+- **Current Player**: Indicates whose turn it is (You/AI)
+- **Move Count**: Number of moves played in the current game
+
+### AI Thinking Time Tracking
+- **Current Turn Time**: Real-time display of elapsed time for the current AI move (updates every 100ms)
+- **Total Time**: Cumulative thinking time across all AI moves in the game
+- **Color-Coded**: Blue for current turn time, purple for total time
+
+### Game Flow
+1. User always plays as Player 1 (Red pieces), AI plays as Player 2 (Blue pieces)
+2. User goes first by default
+3. After each user move, AI automatically makes its move
+4. Game ends when a player gets 5 in a row or the board is full (draw)
+5. Winner announcement and game over message displayed
 
 ## Performance Considerations
 
